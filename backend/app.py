@@ -1,4 +1,5 @@
 import os
+import re
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -28,10 +29,14 @@ def check():
         return jsonify({"error": "brak pola 'hash'"}), 400
 
     h = str(data["hash"]).lower()
-    print(f"check: hash={h}", flush=True)
+    if not re.fullmatch(r"[0-9a-f]{40}", h):
+        return jsonify({"error": "pole 'hash' musi być skrótem SHA-1 (40 znaków hex)"}), 400
 
-    # TODO 1: sprawdź, czy h należy do zbioru KNOWN_HASHES (wynik zapisz w zmiennej found)
-    # TODO 2: zwróć JSON {"found": found}
+    # Pełny SHA-1 popularnego hasła łatwo odwrócić - w logu tylko początek
+    print(f"check: hash={h[:5]}...", flush=True)
+
+    found = h in KNOWN_HASHES
+    return jsonify({"found": found})
 
 
 if __name__ == "__main__":
